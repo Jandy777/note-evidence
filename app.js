@@ -2,6 +2,13 @@ import { classify, refineWithContext } from './organization.js';
 
 const el = (id) => document.getElementById(id);
 const fixtures = {
+  meeting: {
+    source: "Project: Help Center Refresh\nDecision: Keep the old support links working during the launch.\nDiscussion: The help page audit is complete.\nAction: Verify the password-reset links by 2027-02-12.\nTODO: Ask the support team for feedback by next Friday.\nAction: Draft the release checklist.\nStatus: Test accounts only. No customer data was reviewed.\n",
+    target: 'The support checklist includes password-reset links and redirects.',
+    left: 'Verify the password-reset links',
+    right: 'includes password-reset links and redirects',
+    reference: '2027-02-05',
+  },
   commitments: {
     source: 'Project: River Sensor\nAction: Compare the baseline readings by 2027-01-16.\nTODO: Label the calibration kit by next week.',
     target: 'The calibration kit contains synthetic reference samples. Recheck the kit before the field trial.',
@@ -69,6 +76,7 @@ function analyze() {
 function loadFixture() {
   const f = fixtures[el('sample').value];
   for (const [id,value] of [['source',f.source],['target',f.target],['source-quote',f.left],['target-quote',f.right]]) el(id).value = value;
+  el('reference').value = f.reference || '2027-01-05';
   update('link-status','');
   analyze();
 }
