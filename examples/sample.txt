@@ -1,0 +1,3 @@
+Project: River Sensor
+Action: Compare the baseline readings by 2027-01-16.
+TODO: Label the calibration kit by next week.
