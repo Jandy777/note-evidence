@@ -1,6 +1,6 @@
 {
   "name": "note-evidence",
-  "version": "0.1.0-rc.2",
+  "version": "0.1.0-rc.3",
   "description": "Deterministic, local organization and evidence validation for plain-text notes",
   "private": true,
   "license": "MIT",
@@ -14,7 +14,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "demo": "node examples/refine.mjs"
+    "demo": "node examples/refine.mjs",
+    "smoke:package": "node scripts/smoke-package.mjs"
   },
   "files": [
     "bin/",
@@ -24,5 +25,13 @@
     "CHANGELOG.md",
     "SECURITY.md",
     "docs/note-evidence-demo.png"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jandy777/note-evidence.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Jandy777/note-evidence/issues"
+  },
+  "homepage": "https://jandy777.github.io/note-evidence/"
 }

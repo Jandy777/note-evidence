@@ -2,51 +2,56 @@
 
 Extract checkable actions and dates from a plain-text note without rewriting it or calling a model. Note Evidence returns JSON, including excerpts from the original note, so a reader can check a suggested action before acting on it.
 
-Consider a review queue for meeting notes: send an explicit calendar deadline to a draft task list, keep a relative deadline in the review queue, and show the original line in both cases. Nothing is scheduled or linked automatically.
+**[Try the interactive demo](https://jandy777.github.io/note-evidence/)** with synthetic notes. It runs locally in the tab after loading; no account or model key is needed.
 
-## Try the review-queue example
+## Five-minute quickstart
 
-Requires Node.js 22 or newer. From the project directory:
+Requires Git and Node.js 22 or newer. There are no dependencies to install for these examples.
 
 ```sh
-node bin/note-evidence.js --date 2027-01-01 examples/sample.txt
+git clone https://github.com/Jandy777/note-evidence.git
+cd note-evidence
+node bin/note-evidence.js --date 2027-02-05 examples/meeting.md
+node examples/review-queue.mjs
+node examples/agent-review.mjs
 ```
 
-The synthetic note contains these lines:
+### Meeting notes → review queue
 
-```text
-Project: River Sensor
-Action: Compare the baseline readings by 2027-01-16.
-TODO: Label the calibration kit by next week.
-```
+[The synthetic meeting note](examples/meeting.md) mixes normal discussion with clearly marked actions. The [review-queue example](examples/review-queue.mjs) groups candidates by whether an exact calendar date was extracted:
 
-The result includes:
-
-| Candidate action | Due date | Evidence in the source |
+| Candidate | Date | Queue |
 |---|---|---|
-| Compare the baseline readings | 2027-01-16 | `Action: Compare the baseline readings by 2027-01-16.` |
-| Label the calibration kit | Unresolved | `TODO: Label the calibration kit by next week.` |
+| Verify the password-reset links | 2027-02-12 | Dated drafts |
+| Ask the support team for feedback | Unresolved: “next Friday” | Needs review |
+| Draft the release checklist | No deadline | Needs review |
 
-The unresolved due date is `null`; the note's `review` flag is `true`. The reference date is recorded, not used to guess what “next week” means. Read a UTF-8 note from stdin by passing `-` or omitting the filename. Input is capped at 1 MiB.
+Each candidate includes the original evidence line. Discussion and decisions are not tasks merely because they appear in the same note. The reference date is recorded, not used to guess relative dates. A dated draft is not approval to create a task.
 
-## Try in a browser
+### Agent suggestion → exact-quote check
 
-Build the static demo with `node scripts/build-demo.mjs`. The output directory must not exist yet; for another build use a fresh name, such as `node scripts/build-demo.mjs .demo-site-2`. Serve the resulting `.demo-site/` directory with a local static server, then open its index page over HTTP. For example, if Python 3 is installed:
+[The agent example](examples/agent-review.mjs) simulates an agent proposing a link from the meeting to a support checklist. It accepts a pair of matching excerpts and rejects an altered quotation and a target outside the example's lookup scope. It makes no model calls or writes. In a real system, authenticate the caller and scope the lookup before passing it to this library. An exact match does not prove the agent's explanation is sound.
+
+For a repeatable eval without a model call, try the [Promptfoo Echo replay](examples/promptfoo/README.md). Promptfoo is installed separately and is not a dependency of this library.
+
+### Run the browser demo locally
+
+Build it with `node scripts/build-demo.mjs` and serve the generated directory. If Python 3 is installed:
 
 ```sh
 python3 -m http.server 8765 --bind 127.0.0.1 --directory .demo-site
 ```
 
-Open `http://127.0.0.1:8765/`. It runs the same rule engine as the CLI. The synthetic sample is editable, and a second panel validates an explicitly supplied note pair. The demo code does not upload or persist note text. A hosted demo is not available during private review. Hosting providers may log ordinary request metadata such as IP addresses; never paste sensitive notes into a hosted demo.
+Open `http://127.0.0.1:8765/`. Use a fresh output directory for another build, for example `node scripts/build-demo.mjs .demo-site-2`. The demo does not upload or persist note text. The public host may log ordinary connection metadata such as IP addresses. Use synthetic data in the hosted demo.
 
-![Browser demo showing a verified calendar deadline, a relative deadline marked unresolved, and two matching source quotes](docs/note-evidence-demo.png)
+![Browser demo extracting three synthetic meeting actions and verifying both excerpts of a proposed link](docs/note-evidence-demo.png)
 
 ## Use the library from Node.js
 
 Install the checked-out source as a local dependency in your own project:
 
 ```sh
-npm install ../note-evidence --ignore-scripts
+npm install ../note-evidence --ignore-scripts  # from a separate Node project
 ```
 
 ```js
@@ -60,18 +65,18 @@ const [candidate] = result.commitments;
 console.log(candidate.due, candidate.evidence);
 ```
 
-Run `npm run demo` for a second example: a proposed link is accepted only if two exact excerpts occur in the original notes. The app supplies a lookup that can see only the permitted target notes. Matching excerpts are evidence of what the notes say, not proof that a proposed explanation is sound.
+The public repository is the source of installation at this pre-release stage; there is no registry install. To read from stdin, pass `-` or omit the input filename. Notes must be UTF-8 and no larger than 1 MiB.
 
 ## Scope
 
 - Deterministic English-language heuristics for categories, tags, project labels, commitments and shared topics.
 - Validation of proposed metadata and links without altering source notes.
 - No accounts, remote service, background jobs, database, or runtime dependencies.
-- Not an MCP server or an authorization layer. An agent or MCP adapter must authenticate users and scope note access itself. See [architecture and integration](docs/ARCHITECTURE.md).
+- The library is not a server or an authorization layer. The [optional local MCP companion](https://github.com/Jandy777/note-evidence/tree/main/integrations/mcp) has its own dependencies and only processes the text you explicitly provide. The host still controls access and note handling. See [architecture and integration](docs/ARCHITECTURE.md).
 - The JSON can contain private note text. Share or log it only where the original text may be shared.
 
 ## Development
 
-Run `npm test` and `npm run demo`. Use synthetic notes in examples, issues and pull requests. See [contributing](CONTRIBUTING.md), [security](SECURITY.md), [roadmap](ROADMAP.md) and [changes](CHANGELOG.md).
+Run `npm test` and `npm run demo`. Use synthetic notes in examples, issues and pull requests. See [contributing](CONTRIBUTING.md), [security](SECURITY.md), [roadmap](ROADMAP.md), [maintenance](docs/MAINTENANCE.md) and [changes](CHANGELOG.md).
 
-Version: `0.1.0-rc.2`. Distributed from source; not published on npm. The package metadata keeps registry publication disabled.
+Version: `0.1.0-rc.3`. Distributed from source; not published on npm. The package metadata keeps registry publication disabled.

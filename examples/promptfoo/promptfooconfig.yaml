@@ -1,0 +1,25 @@
+description: Check exact source quotes in recorded proposals with a local Echo replay
+prompts:
+  - '{{recorded_proposal}}'
+providers:
+  - echo
+defaultTest:
+  vars:
+    left: "Project: Help Center\nAction: Review the migration guide by 2027-02-12."
+    right: "The migration guide draft is waiting on technical review."
+  assert:
+    - type: javascript
+      value: file://assert.cjs
+tests:
+  - description: Exact quotes match both supplied notes
+    vars:
+      expected: match
+      recorded_proposal: '{"target":"target","explanation":"Both notes mention review of the migration guide.","sourceEvidence":"Review the migration guide","targetEvidence":"waiting on technical review"}'
+  - description: Paraphrasing the second quote fails the mechanical check
+    vars:
+      expected: reject
+      recorded_proposal: '{"target":"target","explanation":"Both notes mention review of the migration guide.","sourceEvidence":"Review the migration guide","targetEvidence":"waiting on editorial review"}'
+  - description: Exact quotes cannot disprove a misleading explanation
+    vars:
+      expected: match
+      recorded_proposal: '{"target":"target","explanation":"All reviewers approved the migration guide.","sourceEvidence":"Review the migration guide","targetEvidence":"waiting on technical review"}'

@@ -1,7 +1,16 @@
 # Roadmap
 
-1. Verify the first release from a clean checkout and collect practical issues from opt-in users.
-2. Try a separate note workflow using synthetic inputs and document any adapter boundary and limitations.
-3. Improve formatting and edge cases based on actual use; record incompatibilities in the changelog.
-4. Explore a read-only agent integration only if there is demonstrated demand and the host can enforce note access.
-5. Review releases, independently reproducible integrations, outstanding issues and maintenance capacity after six months.
+1. Keep the core CLI predictable: preserve source excerpts, never guess relative
+   dates, and ship reproducible tests across supported Node versions.
+2. Verify the first npm build from the same reviewed source: package allowlist,
+   clean install, import, installed CLI, GitHub provenance and an owned npm
+   account. Do not claim a registry release before it exists.
+3. Collect practical feedback on the meeting-note review queue and synthetic
+   Promptfoo Echo replay. An independently reproduced integration is a stronger
+   signal than stars or a directory listing.
+4. Pilot the optional local stdio MCP companion with a trusted host and synthetic
+   text. Keep hosts, dependencies and setup out of the core package. Consider a
+   Registry listing only after public manual install instructions are verified.
+5. Prioritize problems reported by actual users. Do not add model calls, a
+   database, automatic task creation or a hosted MCP endpoint without a
+   demonstrated need.
